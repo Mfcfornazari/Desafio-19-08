@@ -1,0 +1,73 @@
+import java.io.*;
+import java.util.*;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
+public class desafio1908 {
+
+
+    public static String fitaComplementar(String fita) {
+        StringBuilder comp = new StringBuilder();
+        for (char base : fita.toCharArray()) {
+            switch (base) {
+                case 'A': comp.append('T'); break;
+                case 'T': comp.append('A'); break;
+                case 'C': comp.append('G'); break;
+                case 'G': comp.append('C'); break;
+                default: return null;
+            }
+        }
+        return comp.toString();
+    }
+
+    public static void main(String[] args) {
+        String dna = "src/dna-0.txt";
+        String complementar= "complementar.txt";
+
+        int totalFitas = 0;
+        int fitasValidas = 0;
+        int fitasInvalidas = 0;
+        List<String> invalidas = new ArrayList<>();
+
+        try (BufferedReader br = new BufferedReader(new FileReader(dna));
+             BufferedWriter bw = new BufferedWriter(new FileWriter(complementar))) {
+
+            String linha;
+            int numeroLinha = 1;
+
+            while ((linha = br.readLine()) != null) {
+                totalFitas++;
+                String fita = linha.trim().toUpperCase();
+
+                String complemento = fitaComplementar(fita);
+
+                if (complemento != null) {
+                    fitasValidas++;
+                    bw.write(complemento);
+                } else {
+                    fitasInvalidas++;
+                    invalidas.add("Linha " + numeroLinha + ": " + fita);
+                    bw.write("****FITA INVALIDA - " + fita);
+                }
+                bw.newLine();
+                numeroLinha++;
+            }
+
+        } catch (IOException e) {
+            System.out.println("Erro ao ler ou escrever arquivo: " + e.getMessage());
+            return;
+        }
+
+        System.out.println("Total de fitas do arquivo original: " + totalFitas);
+        System.out.println("Número de fitas válidas: " + fitasValidas);
+        System.out.println("Número de fitas inválidas: " + fitasInvalidas);
+
+        if (!invalidas.isEmpty()) {
+            System.out.println("Fitas inválidas:");
+            for (String info : invalidas) {
+                System.out.println(info);
+            }
+        }
+    }
+}
